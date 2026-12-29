@@ -1,4 +1,5 @@
 {
+  const VERDICTS = { yes: "So you", maybe: "A little different for you", no: "Something new for you" };
   const MIN = 5, KEY = "is-this-me";
   const fresh = () => ({ saved: [], removed: [], maya: false, ai: null, ask: "", item: { type: "wide", color: "charcoal", pattern: "" }, price: 60, wears: 4 });
   let state = fresh();
@@ -34,7 +35,7 @@
     const s = readStyle(state.saved, state.removed);
     return { words: s.words, colors: s.colors, shapes: s.types.map((t) => TYPES[t][0]), fabrics: s.fabrics, notThem: s.removed, savedOutfits: s.saves.map(describe) };
   }
-  const askPart = () => `<section class="part check needs-ai"><div class="wrap"><h2>Is this me?</h2><p>Ask about something real you’re thinking of buying. Add the shop’s picture, describe it, or both.</p>
+  const askPart = () => `<section class="part check needs-ai"><div class="wrap"><h2>Thinking of buying something?</h2><p>Wear whatever you like. This shows how it compares with what you usually save. Add the shop’s picture, describe it, or both.</p>
       <div class="grid"><div class="form">
         ${picker("itempic", "Product picture or screenshot")}
         <div><label for="itemnote">What is it?</label><textarea id="itemnote" rows="4" maxlength="600" placeholder="Boxy linen blazer in tan, $80, I’d wear it twice a month">${esc(state.ask)}</textarea></div>
@@ -43,7 +44,7 @@
   function showAiAnswer(r) {
     const box = $("#aianswer"); if (!box) return;
     box.className = `answer ${r.verdict}`;
-    box.innerHTML = `<p>${esc(r.item)}</p><h2>${{ yes: "Yes, this is you", maybe: "Partly you", no: "Not really you" }[r.verdict]}</h2>
+    box.innerHTML = `<p>${esc(r.item)}</p><h2>${VERDICTS[r.verdict]}</h2>
       <ul>${r.reasons.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
       ${r.ask ? `<div><h3>Before you buy</h3><p>${esc(r.ask)}</p></div>` : ""}
       ${r.search ? `<div><h3>Try secondhand: ${esc(r.search)}</h3>${shops(r.search)}</div>` : ""}`;
@@ -54,7 +55,7 @@
       <div class="tag"><h1>${s.words.map((w) => `<span>${esc(w.word)}</span>`).join(" ")}</h1>
         <dl><div><dt>Colors</dt><dd class="swatches">${s.colors.map((c) => `<span>${Object.hasOwn(COLORS, c.toLowerCase()) ? dot(c.toLowerCase()) : ""}${esc(c)}</span>`).join("") || "Nothing clear yet"}</dd></div>
         <div><dt>Shapes</dt><dd>${list(s.shapes)}</dd></div><div><dt>Fabrics</dt><dd>${list(s.fabrics)}</dd></div>
-        ${s.skip.length ? `<div><dt>Skip</dt><dd>${list(s.skip)}</dd></div>` : ""}</dl></div>
+        ${s.skip.length ? `<div><dt>Not your usual</dt><dd>${list(s.skip)}</dd></div>` : ""}</dl></div>
       <div class="side"><h2>${state.maya ? "Maya’s style" : "Your style"}</h2><p>${esc(s.summary)}</p><p>Read by AI from ${esc(s.from)}. It can be wrong, so correct it below.</p>
         <button class="btn" data-do="copy">Copy this style</button><button class="link" data-do="clear">Start again</button></div></div></section>
     <section class="part"><div class="wrap"><h2>Does that sound right?</h2>
@@ -68,7 +69,7 @@
   // ---- Outfits ----
   function showBoard() {
     page.innerHTML = `<div class="wrap"><div class="intro"><h1>Save the outfits you’d actually wear</h1>
-      <p>Pick at least ${MIN}. You’ll get your style in three words, and a way to check anything before you buy it.</p>
+      <p>Pick at least ${MIN}. You’ll get your style in three words, and a way to compare anything before you buy it.</p>
       <div><button class="link" data-do="maya">Or see an example with Maya’s saves</button></div></div>
       <div class="own needs-ai needs-pics"><div><h2>Use your own saves</h2><p>Add up to ${AI.maxImages || 4} screenshots of a Pinterest board or TikTok collection. The AI stylist reads the clothes, not the people.</p></div>
         <div>${picker("saves", "Screenshots", true)}<button class="btn" data-ai="pictures">Read my style</button>${status("savestatus")}</div></div>
@@ -141,7 +142,7 @@
     document.querySelectorAll("[data-color]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.color === state.item.color));
     box.className = `answer ${r.verdict}`;
     box.innerHTML = `<div class="pic">${pieceSvg(state.item)}</div>
-      <h2>${{ yes: "Yes, this is you", maybe: "Partly you", no: "Not really you" }[r.verdict]}</h2>
+      <h2>${VERDICTS[r.verdict]}</h2>
       <ul>${r.reasons.map(([, t]) => `<li>${t}</li>`).join("")}
       ${price > 0 ? `<li>${wears > 0 ? `About $${(price / wears).toFixed(2)} a wear over a year, if you wear it ${state.wears} ${Number(state.wears) === 1 ? "time" : "times"} a month.` : "If you wouldn’t wear it every month, consider borrowing or renting it."}</li>` : ""}</ul>
       <div><h3>Closest to these saves</h3>${mini(r.closest)}</div>`;

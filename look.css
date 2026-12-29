@@ -34,7 +34,7 @@ nav a{text-decoration:none}nav a[aria-current]{text-decoration:underline;text-de
 .tag h1{font-size:clamp(46px,7.4vw,92px);font-stretch:68%;line-height:.94}
 .tag h1 span{display:block}.tag h1 span::first-letter{text-transform:uppercase}
 .tag dl{margin-top:22px;border-top:2px solid var(--ink)}
-.tag dl div{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.tag dl div{display:grid;grid-template-columns:82px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
 .tag dt{font-weight:700}.swatches{display:flex;flex-wrap:wrap;gap:4px 12px}.swatches span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:18px;height:18px;border:1px solid rgba(43,18,48,.35);flex:none}
 .hero .side{display:grid;gap:14px;justify-items:start}.hero .side p{font-size:18px;max-width:44ch}
@@ -56,7 +56,7 @@ fieldset{border:0;margin:0;padding:0}.pick{display:flex;flex-wrap:wrap;gap:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .answer{padding:clamp(18px,3vw,36px);background:var(--g);transition:background .2s;display:grid;gap:16px;align-content:start}
 .answer .pic{height:clamp(190px,24vw,270px)}
-.answer.yes{--g:#cfe6cf}.answer.maybe{--g:#fbe39a}.answer.no{--g:#f3bcc0}
+.answer.yes{--g:#cfe6cf}.answer.maybe{--g:#fbe39a}.answer.no{--g:#c9def0}
 .answer li{padding:9px 0;border-top:1px solid rgba(43,18,48,.3)}.answer .minis li{border:0;padding:5px;background:rgba(255,255,255,.55)}
 body:not(.ai) .needs-ai,body:not(.pics) .needs-pics{display:none}
 textarea{width:100%;font:inherit;font-size:16px;color:inherit;border:2px solid var(--ink);background:#fff;padding:8px 10px;border-radius:0;resize:vertical}
