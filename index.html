@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is this me?</title>
+<meta name="claude:search" content="An AI personal stylist demo. Add screenshots of saved outfits, or save illustrated ones, to get a style profile shown as a clothing label. Correct it, find matching pieces secondhand, and ask Is this me? about any item before buying. Yellow and white page with drawn clothes.">
+<link rel="stylesheet" href="look.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="name" href="#board">Is this me?</a>
+  <nav aria-label="Pages"><a href="#board" data-nav="board">Outfits</a><a href="#style" data-nav="style">My style</a></nav>
+</header>
+<main id="page" tabindex="-1"></main>
+<footer class="wrap foot">Concept demo with illustrated outfits. Your picks stay in this browser. Anything you give the AI stylist is sent to Claude. Not affiliated with Pinterest.</footer>
+<div class="bar" id="bar" hidden></div>
+<script src="clothes.js"></script>
+<script src="style.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
