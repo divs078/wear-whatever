@@ -2,6 +2,8 @@
 
 **Find your style in what you already save. Then shop for that, secondhand first.**
 
+**[Try the live demo](https://divs078.github.io/wear-whatever/)**
+
 [![tests](https://github.com/divs078/wear-whatever/actions/workflows/tests.yml/badge.svg)](https://github.com/divs078/wear-whatever/actions/workflows/tests.yml)
 
 ![A style profile shown as a clothing label reading Tailored, Dark, Relaxed, beside the ten outfits it came from](docs/style.webp)
@@ -47,13 +49,13 @@ There are two ways to read a style:
 - **Rules** ([`style.js`](style.js)) handle the illustrated outfits. A word ranks higher when it's common in your saves and less common across the whole board, so the profile picks up what's distinctive about you. Each of the three words comes from a different group: shape, finish, color or detail.
 - **AI** ([`ai.js`](ai.js)) reads screenshots of real boards and judges real items from a picture or description. It's told to talk only about clothes, never about people's bodies or looks. Its replies are checked and escaped before they reach the page.
 
-The AI runs when the page is published on claude.ai, using the viewer's own Claude account, so the code holds no API key. Everywhere else the page hides those parts and uses the rules.
+The AI runs when the page is published on claude.ai, using the viewer's own Claude account, so the code holds no API key. Everywhere else, including the live demo, the page hides those parts and uses the rules.
 
 The page is plain HTML, CSS and JavaScript, with no framework and no build step. The 22 garments, 4 kinds of shoes and 5 finishes (plain and four patterns) are drawn in code as SVG in [`clothes.js`](clothes.js).
 
 ## Run it
 
-Download the repo and open `index.html`. There's nothing to install.
+Use the [live demo](https://divs078.github.io/wear-whatever/), or download the repo and open `index.html`. There's nothing to install.
 
 To run the tests, with Node 20 or later:
 
