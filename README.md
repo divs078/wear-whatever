@@ -2,7 +2,7 @@
 
 **Find your style in what you already save. Then shop for that, secondhand first.**
 
-**[Try the live demo](https://divs078.github.io/wear-whatever/)**
+**[Try the live demo](https://divs078.github.io/wear-whatever/)** · **[See the pitch deck (PDF)](docs/pitch.pdf)**
 
 [![tests](https://github.com/divs078/wear-whatever/actions/workflows/tests.yml/badge.svg)](https://github.com/divs078/wear-whatever/actions/workflows/tests.yml)
 
@@ -11,6 +11,10 @@
 It's easy to save hundreds of outfits without noticing what they have in common. Wear Whatever sums up your taste in three words, shows the outfits behind each one, and lets you correct it. Then it shows how something new compares with what you usually love, before you buy it.
 
 It never tells you what not to wear.
+
+## Why I made this
+
+This one is personal. Figuring out my own style is something I've struggled with, so I built the tool I wanted: one that helps you see what you already like, without telling you what you should wear.
 
 ## How it works
 
