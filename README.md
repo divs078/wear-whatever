@@ -14,7 +14,7 @@ It never tells you what not to wear.
 
 ## Why I made this
 
-This one is personal. Figuring out my own style is something I've struggled with, so I built the tool I wanted: one that helps you see what you already like, without telling you what you should wear.
+This one is personal. I buy too many clothes, and not always intentionally. I wanted something that would help me see what I already like before I buy more, without telling me what I should wear.
 
 ## How it works
 
