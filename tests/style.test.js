@@ -5,9 +5,9 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
 // The page uses plain scripts, so load them together the way a browser would.
-const source = ["clothes.js", "style.js"].map((f) => readFileSync(join(__dirname, "..", f), "utf8")).join("\n");
-const app = new Function(`${source}; return { OUTFITS, TYPES, COLORS, SHAPES, MAYA, readStyle, checkItem, suggest, groupOf };`)();
-const { OUTFITS, TYPES, COLORS, SHAPES, MAYA, readStyle, checkItem, suggest, groupOf } = app;
+const source = ["clothes.js", "style.js", "ai.js", "share.js"].map((f) => readFileSync(join(__dirname, "..", f), "utf8")).join("\n");
+const app = new Function(`${source}; return { OUTFITS, TYPES, COLORS, SHAPES, MAYA, readStyle, checkItem, suggest, groupOf, Share };`)();
+const { OUTFITS, TYPES, COLORS, SHAPES, MAYA, readStyle, checkItem, suggest, groupOf, Share } = app;
 const item = (type, color, pattern = "") => ({ type, color, pattern });
 
 test("every garment on the board has a type, a color and a drawing", () => {
@@ -51,4 +51,33 @@ test("any set of saves gives a valid profile and at least one reason", () => {
     assert.ok(answer.score >= 0 && answer.score <= 1 && answer.reasons.length > 0);
     suggest(style);
   }
+});
+
+test("closest saves are only shown when one garment is really alike", () => {
+  const style = readStyle(MAYA);
+  assert.deepEqual(checkItem(item("puffdress", "pink", "floral"), style).closest, []);
+  const close = checkItem(item("wide", "charcoal"), style).closest;
+  assert.equal(close[0].id, 0, "the save with this exact item comes first");
+  assert.ok(close.every((o) => o.pieces.some((p) => p.type === "wide")));
+});
+
+const hashOf = (link) => new URL(link).hash;
+
+test("a shared link opens the same style", () => {
+  assert.deepEqual(Share.read(hashOf(Share.linkForSaves(MAYA, ["dark"]))), { saved: MAYA, removed: ["dark"] });
+  const label = { words: ["Café & bar", "Dark"], colors: ["black"], shapes: ["wide, long coat"], fabrics: [], skip: [] };
+  assert.deepEqual(Share.read(hashOf(Share.linkForLabel(label))), { label });
+});
+
+test("a link to an AI label leaves out the private parts", () => {
+  const link = Share.linkForLabel({ words: ["Dark"], colors: [], summary: "SECRET", searches: [{ item: "SECRET" }], from: "SECRET" });
+  assert.ok(!link.includes("SECRET"));
+});
+
+test("a broken or edited link is ignored or trimmed", () => {
+  for (const hash of ["", "#board", "#style", "#saves=", "#saves=1.2.3", "#saves=1.1.1.1.1", "#saves=a.b.99.-1.1e1", "#words=", "#colors=red", "#%E0%A4%A"]) assert.equal(Share.read(hash), null, hash);
+  assert.deepEqual(Share.read("#saves=0.1.2.3.4.999&not=dark.constructor.nope").removed, ["dark"]);
+  const { label } = Share.read("#" + "words=" + "x".repeat(500) + "&words=a&words=b&words=c");
+  assert.equal(label.words.length, 3);
+  assert.equal(label.words[0].length, 60);
 });

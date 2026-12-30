@@ -16,6 +16,21 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const shops = (item) => { const q = encodeURIComponent(item); return `<div class="links"><a class="link" target="_blank" rel="noreferrer" href="https://www.ebay.com/sch/i.html?_nkw=${q}&LH_ItemCondition=3000">eBay</a><a class="link" target="_blank" rel="noreferrer" href="https://www.depop.com/search/?q=${q}">Depop</a><a class="link" target="_blank" rel="noreferrer" href="https://www.vinted.com/catalog?search_text=${q}">Vinted</a></div>`; };
 
+  // ---- The label ----
+  function labelOf() {
+    if (state.ai) return { ...state.ai, words: state.ai.words.map((w) => w.word) };
+    return labelFrom(readStyle(state.saved, state.removed));
+  }
+  const labelFrom = (s) => ({ words: s.words, colors: s.colors, shapes: s.types.map((t) => TYPES[t][0]), fabrics: s.fabrics, skip: [] });
+  function tag(l) {
+    const list = (v) => esc(v.join(", ")) || "Nothing clear yet";
+    return `<div class="tag"><h1>${(l.words.length ? l.words : ["Still forming"]).map((w) => `<span>${esc(w)}</span>`).join(" ")}</h1>
+        <dl><div><dt>Colors</dt><dd class="swatches">${l.colors.map((c) => `<span>${Object.hasOwn(COLORS, c.toLowerCase()) ? dot(c.toLowerCase()) : ""}${esc(c)}</span>`).join("") || "Nothing clear yet"}</dd></div>
+        <div><dt>Shapes</dt><dd>${list(l.shapes)}</dd></div><div><dt>Fabrics</dt><dd>${list(l.fabrics)}</dd></div>
+        ${l.skip.length ? `<div><dt>Not your usual</dt><dd>${list(l.skip)}</dd></div>` : ""}</dl></div>`;
+  }
+  const shareButtons = `<div class="share"><button class="btn" data-do="picture">Save as image</button><button class="link" data-do="link">Copy link</button><button class="link" data-do="copy">Copy as text</button></div><p class="status" id="sharestatus" role="status"></p>`;
+
   // ---- AI stylist ----
   let running = null;
   const picker = (id, label, many) => `<div class="needs-pics"><label for="${id}">${label}</label><input id="${id}" type="file" accept="${AI.types || "image/png,image/jpeg,image/webp"}" ${many ? "multiple" : ""}></div>`;
@@ -50,14 +65,11 @@
       ${r.search ? `<div><h3>Try secondhand: ${esc(r.search)}</h3>${shops(r.search)}</div>` : ""}`;
   }
   function showAiStyle() {
-    const s = state.ai, list = (v) => esc(v.join(", ")) || "Nothing clear yet";
+    const s = state.ai;
     page.innerHTML = `<section class="hero"><div class="wrap">
-      <div class="tag"><h1>${s.words.map((w) => `<span>${esc(w.word)}</span>`).join(" ")}</h1>
-        <dl><div><dt>Colors</dt><dd class="swatches">${s.colors.map((c) => `<span>${Object.hasOwn(COLORS, c.toLowerCase()) ? dot(c.toLowerCase()) : ""}${esc(c)}</span>`).join("") || "Nothing clear yet"}</dd></div>
-        <div><dt>Shapes</dt><dd>${list(s.shapes)}</dd></div><div><dt>Fabrics</dt><dd>${list(s.fabrics)}</dd></div>
-        ${s.skip.length ? `<div><dt>Not your usual</dt><dd>${list(s.skip)}</dd></div>` : ""}</dl></div>
+      ${tag(labelOf())}
       <div class="side"><h2>${state.maya ? "Maya’s style" : "Your style"}</h2><p>${esc(s.summary)}</p><p>Read by AI from ${esc(s.from)}. It can be wrong, so correct it below.</p>
-        <button class="btn" data-do="copy">Copy this style</button><button class="link" data-do="clear">Start again</button></div></div></section>
+        ${shareButtons}<button class="link" data-do="clear">Start again</button></div></div></section>
     <section class="part"><div class="wrap"><h2>Does that sound right?</h2>
       <ul class="why text">${s.words.map((w) => `<li><div><b>${esc(w.word)}</b></div><p>${esc(w.why)}</p></li>`).join("")}</ul>
       <div class="needs-ai fix"><label for="fixnote">Tell the stylist what’s off</label><textarea id="fixnote" rows="2" maxlength="400" placeholder="The dark outfits were for a work event. I usually wear color."></textarea>
@@ -95,15 +107,12 @@
     const s = readStyle(state.saved, state.removed), who = state.maya ? "Maya’s" : "Your";
     page.innerHTML = `
     <section class="hero"><div class="wrap">
-      <div class="tag"><h1>${s.words.length ? s.words.map((w) => `<span>${w}</span>`).join(" ") : "<span>Still forming</span>"}</h1>
-        <dl><div><dt>Colors</dt><dd class="swatches">${s.colors.map((c) => `<span>${dot(c)}${c}</span>`).join("") || "Nothing clear yet"}</dd></div>
-        <div><dt>Shapes</dt><dd>${s.types.map((t) => TYPES[t][0]).join(", ") || "Nothing clear yet"}</dd></div>
-        <div><dt>Fabrics</dt><dd>${s.fabrics.join(", ") || "Nothing clear yet"}</dd></div></dl></div>
+      ${tag(labelOf())}
       <div class="side"><h2>${who} style, from ${s.n} saved outfits</h2>
         ${state.maya ? "<p>Maya is an invented example. Her saves include a few looks that don’t match the rest, as real ones do.</p>" : ""}
         ${mini(s.saves)}
         <button class="btn needs-ai" data-ai="saves">Ask the AI stylist</button>${status("deepstatus")}
-        <button class="link" data-do="copy">Copy this style</button>
+        ${shareButtons}
         ${state.maya ? `<button class="link" data-do="clear">Try it with my own picks</button>` : `<a class="link" href="#board">Change my saves</a>`}</div>
     </div></section>
 
@@ -145,23 +154,53 @@
       <h2>${VERDICTS[r.verdict]}</h2>
       <ul>${r.reasons.map(([, t]) => `<li>${t}</li>`).join("")}
       ${price > 0 ? `<li>${wears > 0 ? `About $${(price / wears).toFixed(2)} a wear over a year, if you wear it ${state.wears} ${Number(state.wears) === 1 ? "time" : "times"} a month.` : "If you wouldn’t wear it every month, consider borrowing or renting it."}</li>` : ""}</ul>
-      <div><h3>Closest to these saves</h3>${mini(r.closest)}</div>`;
+      ${r.closest.length ? `<div><h3>Closest to these saves</h3>${mini(r.closest)}</div>` : "<h3>No close match in your saves yet</h3>"}`;
+  }
+
+  // ---- Someone else's label, opened from a link. It never touches your own saves. ----
+  function showShared({ saved, removed, label }) {
+    bar.hidden = true; document.body.classList.remove("saving");
+    const s = saved && readStyle(saved, removed);
+    page.innerHTML = `<section class="hero"><div class="wrap">${tag(s ? labelFrom(s) : label)}
+      <div class="side"><h2>Someone shared their style with you</h2>
+        ${s ? `<p>It comes from these ${s.n} saved outfits.</p>${mini(s.saves)}` : "<p>It was read by AI from outfits they saved.</p>"}
+        <a class="btn" href="#board">Find my style</a></div></div></section>`;
   }
 
   // ---- Actions ----
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
   function route() {
     running?.abort();
-    const view = location.hash === "#style" ? "style" : "board";
+    const shared = Share.read(location.hash, MIN);
+    const view = shared ? "shared" : location.hash === "#style" ? "style" : "board";
     document.querySelectorAll("[data-nav]").forEach((a) => (a.dataset.nav === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-    view === "style" ? showStyle() : showBoard();
+    if (shared) showShared(shared); else if (view === "style") showStyle(); else showBoard();
     window.scrollTo(0, 0);
   }
   async function copy(btn) {
     const s = knownStyle(), words = s.words.map((w) => w.word || w);
     const summary = `My style: ${words.join(", ")}\nColors: ${s.colors.join(", ")}\nShapes: ${s.shapes.join(", ")}\nFabrics: ${s.fabrics.join(", ")}`;
-    try { await navigator.clipboard.writeText(summary); btn.textContent = "Copied"; } catch { btn.textContent = "Couldn’t copy"; }
-    setTimeout(() => { btn.textContent = "Copy this style"; }, 1800);
+    try { await navigator.clipboard.writeText(summary); flash(btn, "Copied"); } catch { flash(btn, "Couldn’t copy"); }
+  }
+  const labels = new WeakMap();
+  function flash(btn, words) {
+    if (!labels.has(btn)) labels.set(btn, btn.textContent);
+    btn.textContent = words;
+    setTimeout(() => { btn.textContent = labels.get(btn); }, 1800);
+  }
+  async function copyLink(btn) {
+    // The AI version runs inside claude.ai, where the page's own address can't be shared.
+    const base = /^https?:$/.test(location.protocol) && !window.claude ? location.origin + location.pathname : HOME;
+    const link = state.ai ? Share.linkForLabel(labelOf(), base) : Share.linkForSaves(state.saved, state.removed, base);
+    try { await navigator.clipboard.writeText(link); flash(btn, "Link copied"); }
+    catch { $("#sharestatus").innerHTML = `<label for="sharelink">Copy this link</label><input id="sharelink" readonly value="${esc(link)}">`; $("#sharelink").select(); }
+  }
+  async function savePicture(btn) {
+    const say = (t) => { const el = $("#sharestatus"); if (el) el.textContent = t; };
+    btn.disabled = true; say("");
+    try { await Share.save(await Share.picture(labelOf()), "my-style.png"); }
+    catch { say("The image wasn’t saved. You can take a screenshot of the label instead."); }
+    finally { btn.disabled = false; }
   }
 
   document.addEventListener("click", (e) => {
@@ -195,6 +234,8 @@
     else if (d.do === "clear") { state = fresh(); keep(); go("#board"); }
     else if (d.do === "style") go("#style");
     else if (d.do === "copy") copy(b);
+    else if (d.do === "link") copyLink(b);
+    else if (d.do === "picture") savePicture(b);
     else if (d.remove || d.back) {
       state.removed = d.remove ? [...state.removed, d.remove] : state.removed.filter((w) => w !== d.back);
       keep(); const y = scrollY; showStyle(); scrollTo(0, y); $(".why button, .gone button")?.focus({ preventScroll: true });

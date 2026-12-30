@@ -88,9 +88,16 @@ function checkItem(item, style) {
   if (item.pattern) reasons.push(patternScore >= 0.8 ? ["yes", "You save patterns often."] : ["no", "You mostly save plain clothes, and this has a pattern."]);
 
   const score = shapeScore * 0.5 + colorScore * 0.35 + patternScore * 0.15;
-  const closest = [...style.saves]
-    .map((o) => [o, o.pieces.reduce((s, p) => s + (p.type === item.type ? 3 : 0) + (p.color === item.color ? 2 : 0) + TYPES[p.type][2].filter((t) => tags.includes(t)).length, 0)])
-    .sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
+  // Compare one garment at a time, so loosely related pieces can't add up to a match.
+  const likeness = (p) => {
+    if (TYPES[p.type][1] === "shoes") return 0;
+    if (p.type === item.type) return 4 + (p.color === item.color);
+    const part = TYPES[p.type][1] === TYPES[item.type][1], tone = COLORS[p.color][1] === family;
+    const cut = tags.every((t) => TYPES[p.type][2].includes(t));
+    return part + tone + cut >= 2 ? part + tone + cut + (p.color === item.color) * 0.5 : 0;
+  };
+  const closest = style.saves.map((o) => [o, Math.max(...o.pieces.map(likeness))])
+    .filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
   return { score, reasons, closest, verdict: score >= 0.75 ? "yes" : score >= 0.45 ? "maybe" : "no" };
 }
 

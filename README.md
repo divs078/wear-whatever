@@ -22,6 +22,10 @@ In between, you can take out any word that isn't you, and the colors, suggestion
 
 ![Each style word with the outfits behind it and a Not me button](docs/correct.webp)
 
+When it sounds right, save your label as an image or copy a link that opens it.
+
+<img src="docs/label.webp" width="360" alt="A style label saved as an image, reading Tailored, Dark, Relaxed, with colors, shapes and fabrics">
+
 ## Product decisions
 
 | Decision | What it means in the product |
@@ -51,6 +55,8 @@ There are two ways to read a style:
 
 The AI runs when the page is published on claude.ai, using the viewer's own Claude account, so the code holds no API key. Everywhere else, including the live demo, the page hides those parts and uses the rules.
 
+**Sharing** ([`share.js`](share.js)) needs no server. The link itself holds the label, and the image is drawn in the browser. Anyone can edit a link, so what's in it is checked before it's shown, and opening one never changes your own saves.
+
 The page is plain HTML, CSS and JavaScript, with no framework and no build step. The 22 garments, 4 kinds of shoes and 5 finishes (plain and four patterns) are drawn in code as SVG in [`clothes.js`](clothes.js).
 
 ## Run it
@@ -71,6 +77,6 @@ node --test
 
 ## Privacy
 
-Your picks stay in your browser. Screenshots and notes you give the AI stylist are sent to Claude.
+Your picks stay in your browser unless you share them. A shared link holds the outfits you picked and any words you took out. If AI read your style, it holds only what's on the label. Screenshots and notes you give the AI stylist are sent to Claude.
 
 This is a concept demo with illustrated outfits. The typeface is [Archivo](fonts/LICENSE.txt).
